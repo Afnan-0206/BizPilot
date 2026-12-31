@@ -178,19 +178,8 @@ app.post('/api/process', async (req, res) => {
       console.log(`[server] Recorded visit for customer "${customerName}". Next visit will count as #${store.getVisitCount(customerName) + 1}.`);
     }
 
-    // ── Decrement stock for approved orders ────────────────────────────────────
-    // Only for quote/invoice intents where approval was not skipped.
-    // We decrement regardless of whether it was auto-approved or owner-approved—
-    // the order is going ahead either way.
-    const approvalStatus = finalApprovalResult.output?.status;
-    if (isDoc && approvalStatus && approvalStatus !== 'skipped') {
-      const approvedItems = finalGenerationResult.output?.items || [];
-      for (const item of approvedItems) {
-        if (item.type === 'product' && item.id) {
-          store.decrementStock(item.id, item.quantity);
-        }
-      }
-    }
+    // Generation is a preview, not a stock commit. The approval agent simulates routing.
+    // A future authenticated order-confirmation endpoint must own stock changes.
 
     // ── Build final response ───────────────────────────────────────────────
     const totalDuration = Date.now() - globalStart;
@@ -206,6 +195,8 @@ app.post('/api/process', async (req, res) => {
       approvalResult: finalApprovalResult.output,
       customerPhone: contextResult.output.customer?.phone || '',
       regenerated,
+      stockCommitted: false,
+      approvalMode: 'simulation',
       verified: reviewResult.output.approved,
       totalDuration,
       timestamp: new Date().toISOString(),

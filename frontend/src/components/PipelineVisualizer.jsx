@@ -27,7 +27,7 @@ const AGENTS = [
     id: 'CAM-04',
     name: 'APPROVAL',
     label: 'Approval Agent',
-    desc: 'Validates stock, pricing limits & workflow',
+    desc: 'Simulates approval routing; does not authorize orders',
     icon: FileCheck,
   },
   {

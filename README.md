@@ -58,17 +58,18 @@ The backend uses Express and Gemini with rule-based fallbacks; the frontend uses
 ## Verify a change
 
 ```sh
+node --test backend/test/draft-stock.test.js
 npm run lint --prefix frontend
 npm run build --prefix frontend
 ```
 
-For a local smoke test, enter a sample quote, inspect pipeline steps and document totals, and download the draft PDF. The backend does not yet provide a complete automated regression suite. No customer or paid provider account should be required for the rule-based workflow.
+For a local smoke test, enter a sample quote, inspect pipeline steps and document totals, and download the draft PDF. The stock regression exercises the local mock HTTP API; broader end-to-end coverage remains incomplete. No customer or paid provider account should be required for the rule-based workflow.
 
 ## Current limits
 
 - Owner approvals in the current prototype are simulated, not actual authorizations.
 - Inventory and customer visits are held in process memory and reset when the backend restarts.
-- Draft creation is not yet safely separated from stock changes; use only demonstration inventory. See [the order commit roadmap](https://github.com/Afnan-0206/BizPilot/issues/1).
+- Draft creation no longer deducts stock or records a sale; it records draft stock checks only. A real authenticated and idempotent order-confirmation workflow is not implemented yet. See [the order commit roadmap](https://github.com/Afnan-0206/BizPilot/issues/1).
 - Generated financial documents and customer replies need human review. The demo does not send WhatsApp messages by itself.
 - Do not enter real customer information into an unsecured demonstration deployment.
 

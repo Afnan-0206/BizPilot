@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Download, FileText, Receipt, AlertCircle, Printer } from 'lucide-react';
 import { generateAndDownloadPDF } from '../lib/pdfGenerator';
 
 export default function DocumentPreview({ response }) {
   const [downloaded, setDownloaded] = useState(false);
+  const [exportError, setExportError] = useState('');
+  useEffect(() => { setDownloaded(false); setExportError(''); }, [response]);
 
   if (!response) {
     return (
@@ -75,13 +77,19 @@ export default function DocumentPreview({ response }) {
 
   // ─── Option B: jsPDF Programmatic PDF Generator ──────────────────────────────
   const handleDownloadPDF = () => {
-    generateAndDownloadPDF(response);
-    setDownloaded(true);
-    setTimeout(() => setDownloaded(false), 3000);
+    setExportError('');
+    try {
+      const format = generateAndDownloadPDF(response);
+      if (!format) throw new Error('Export failed');
+      setDownloaded(format);
+    }
+    catch { setExportError('PDF could not be saved. Please try again.'); }
   };
 
   const handlePrint = () => {
     const win = window.open('', '_blank');
+    if (!win) { setExportError('Print preview could not open. Allow pop-ups and try again.'); return; }
+    setExportError('');
     win.document.write(generatedOutput.documentHTML);
     win.document.close();
     win.print();
@@ -112,7 +120,7 @@ export default function DocumentPreview({ response }) {
           </div>
           <div>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: isInvoice ? 'var(--success)' : 'var(--accent)' }}>
-              {isInvoice ? 'INVOICE' : 'QUOTATION'}
+              {isInvoice ? 'INVOICE DRAFT' : 'QUOTATION DRAFT'}
             </div>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--text-muted)' }}>
               {docNumber}
@@ -122,14 +130,25 @@ export default function DocumentPreview({ response }) {
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn-ghost" onClick={handlePrint} style={{ fontSize: 11, minHeight: 36 }}>
-            <Printer size={12} /> Print
+            <Printer size={12} /> Print draft
           </button>
           <button className="btn-primary" onClick={handleDownloadPDF} style={{ fontSize: 11, minHeight: 36 }}>
             <Download size={12} />
-            {downloaded ? '✓ Saved PDF' : 'Download PDF'}
+            {downloaded === 'html' ? 'Saved HTML draft' : downloaded === 'pdf' ? 'Saved draft PDF' : 'Draft PDF'}
           </button>
         </div>
       </div>
+
+      <section aria-label="Draft review status" style={{ padding: 14, background: '#332b20', borderBottom: '1px solid #6e583b', color: '#f8e6c9' }}>
+        <strong style={{ fontSize: 14 }}>Review before issuing</strong>
+        <p style={{ fontSize: 12, margin: '6px 0' }}>This is a draft. Approval routing is simulated; no stock has been committed by this workflow.</p>
+        <p role="status" style={{ fontSize: 12, margin: '6px 0', fontWeight: 600 }}>
+          {reviewResult?.approved ? 'Automated checks passed — human review still needed.' : 'Automated checks did not pass — correct the draft before issuing it.'}
+        </p>
+        {!!reviewResult?.issues?.length && <ul style={{ paddingLeft: 18, fontSize: 12 }}>{reviewResult.issues.map((issue, i) => <li key={i}>{typeof issue === 'string' ? issue : JSON.stringify(issue)}</li>)}</ul>}
+        <p style={{ fontSize: 11, margin: 0 }}>Check recipient, quantities, prices, taxes, stock notes and terms. To revise, send a corrected request in Copilot.</p>
+        {!!exportError && <p role="alert" style={{ fontSize: 12 }}>{exportError}</p>}
+      </section>
 
       {/* Totals strip */}
       <div style={{
@@ -195,7 +214,7 @@ export default function DocumentPreview({ response }) {
           {[
             '50% advance · balance after installation',
             '1-year warranty on all products & workmanship',
-            isInvoice ? 'Tax invoice as per GST norms' : 'Valid 30 days from issue date',
+            isInvoice ? 'Confirm applicable tax before issuing' : 'Valid 30 days from issue date',
           ].map((t, i) => (
             <div key={i} style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-muted)', padding: '2px 0' }}>
               ▸ {t}
@@ -213,7 +232,7 @@ export default function DocumentPreview({ response }) {
           flexWrap: 'wrap', gap: 4,
           background: 'rgba(52,211,153,0.04)',
         }}>
-          <span className="verified-banner">✓ VERIFIED BY REVIEW AGENT</span>
+          <span className="verified-banner">✓ AUTOMATED CHECKS PASSED</span>
           {reviewResult?.checks && (
             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
               {Object.entries(reviewResult.checks).map(([k, v]) =>
