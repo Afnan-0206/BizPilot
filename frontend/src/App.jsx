@@ -266,7 +266,7 @@ export default function App() {
             {/* ── DESKTOP LAYOUT ──────────────────────────── */}
             <div style={{ display: isMobile ? 'none' : 'flex', gap: 16, flex: 1, minHeight: 0 }}>
               {/* Chat — primary / widest */}
-              <div style={{ flex: '0 0 48%', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+              <div style={{ flex: '48 1 0%', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
                 <SectionLabel icon="💬" title="CUSTOMER CHAT" sub="Natural language input" />
                 <ChatPanel
                   messages={messages}
@@ -280,7 +280,7 @@ export default function App() {
               </div>
 
               {/* Pipeline — secondary */}
-              <div className="desktop-pipeline" style={{ flex: '0 0 26%', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+              <div className="desktop-pipeline" style={{ flex: '26 1 0%', flexDirection: 'column', gap: 10, minWidth: 0 }}>
                 <SectionLabel icon="📡" title="AGENT PIPELINE" sub="Live execution feed" />
                 <PipelineVisualizer
                   isProcessing={isProcessing}
@@ -304,7 +304,7 @@ export default function App() {
               <div
                 className="desktop-docpanel"
                 style={{
-                  flex: hasDocument ? '0 0 26%' : '0 0 0%',
+                  flex: hasDocument ? '26 1 0%' : '0 0 0%',
                   maxWidth: hasDocument ? 420 : 0,
                   overflow: 'hidden',
                   transition: 'flex 0.38s cubic-bezier(0.4,0,0.2,1), max-width 0.38s cubic-bezier(0.4,0,0.2,1)',
