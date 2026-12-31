@@ -32,7 +32,7 @@ function useIsMobile() {
 
 export default function App() {
   const isMobile = useIsMobile();
-  const { recordUsage, recordStockCheck } = useInventoryStore();
+  const { recordStockCheck } = useInventoryStore();
 
   // Navigation
   const [activeTab, setActiveTab] = useState('chat');
@@ -48,7 +48,7 @@ export default function App() {
     {
       id: 'welcome',
       type: 'system',
-      text: 'SYSTEM ONLINE // SecureVision AI Copilot v1.0 ready. Submit a request to begin.',
+      text: 'Paste a customer request to prepare a draft quote, invoice or reply. Check the result before sending it.',
     },
   ]);
 
@@ -116,18 +116,11 @@ export default function App() {
         const selectedLang = lang || language || 'en';
         const result = await processMessage(text, selectedLang);
 
-        // Stock Deduction / Check tracking from process result
-        if (result.intent === 'invoice_request' && result.generatedOutput?.items) {
-          const docNumber = result.generatedOutput?.docNumber || '';
+        // Drafts can record a stock check, but never deduct stock or create a sale.
+        if (['invoice_request', 'quote_request'].includes(result.intent) && result.generatedOutput?.items) {
           result.generatedOutput.items.forEach(item => {
             if (item.type === 'product' && item.id) {
-              recordUsage(item.id, item.quantity, 'Invoice', docNumber);
-            }
-          });
-        } else if (result.intent === 'quote_request' && result.generatedOutput?.items) {
-          result.generatedOutput.items.forEach(item => {
-            if (item.type === 'product' && item.id) {
-              recordStockCheck(item.id, item.quantity, 'Quote');
+              recordStockCheck(item.id, item.quantity, result.intent === 'invoice_request' ? 'Invoice draft' : 'Quote draft');
             }
           });
         }
@@ -194,7 +187,7 @@ export default function App() {
         setIsProcessing(false);
       }
     },
-    [isProcessing, isMobile, refreshStats, language]
+    [isProcessing, isMobile, refreshStats, language, recordStockCheck]
   );
 
   // ── Render ────────────────────────────────────────────────
@@ -273,7 +266,7 @@ export default function App() {
             {/* ── DESKTOP LAYOUT ──────────────────────────── */}
             <div style={{ display: isMobile ? 'none' : 'flex', gap: 16, flex: 1, minHeight: 0 }}>
               {/* Chat — primary / widest */}
-              <div style={{ flex: '0 0 48%', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+              <div style={{ flex: '48 1 0%', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
                 <SectionLabel icon="💬" title="CUSTOMER CHAT" sub="Natural language input" />
                 <ChatPanel
                   messages={messages}
@@ -287,7 +280,7 @@ export default function App() {
               </div>
 
               {/* Pipeline — secondary */}
-              <div className="desktop-pipeline" style={{ flex: '0 0 26%', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+              <div className="desktop-pipeline" style={{ flex: '26 1 0%', flexDirection: 'column', gap: 10, minWidth: 0 }}>
                 <SectionLabel icon="📡" title="AGENT PIPELINE" sub="Live execution feed" />
                 <PipelineVisualizer
                   isProcessing={isProcessing}
@@ -311,7 +304,7 @@ export default function App() {
               <div
                 className="desktop-docpanel"
                 style={{
-                  flex: hasDocument ? '0 0 26%' : '0 0 0%',
+                  flex: hasDocument ? '26 1 0%' : '0 0 0%',
                   maxWidth: hasDocument ? 420 : 0,
                   overflow: 'hidden',
                   transition: 'flex 0.38s cubic-bezier(0.4,0,0.2,1), max-width 0.38s cubic-bezier(0.4,0,0.2,1)',
@@ -323,7 +316,7 @@ export default function App() {
               >
                 {hasDocument && (
                   <>
-                    <SectionLabel icon="📄" title="DOCUMENT PREVIEW" sub="Quote / Invoice" />
+                    <SectionLabel icon="📄" title="DOCUMENT REVIEW" sub="Draft · no order confirmed" />
                     <DocumentPreview response={response} />
                   </>
                 )}
@@ -344,6 +337,13 @@ export default function App() {
                   onLanguageChange={setLanguage}
                   aiMode={stats?.aiMode}
                 />
+
+                {response && (
+                  <button className="btn-ghost" onClick={() => setDocSheetOpen(true)}
+                    style={{ minHeight: 44, justifyContent: 'center' }}>
+                    Reopen {hasDocument ? 'document review' : 'reply preview'}
+                  </button>
+                )}
 
                 {/* Pipeline accordion */}
                 <div className="mobile-pipeline">
@@ -443,6 +443,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => setDocSheetOpen(false)}
+                aria-label="Close review"
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4, minHeight: 44, minWidth: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <X size={18} />

@@ -402,7 +402,7 @@ export default function WhatsAppPreview({ response, originalMessage, language = 
               fontFamily: 'var(--font-mono)',
               lineHeight: 1.3, flex: 1,
             }}>
-              Opens WhatsApp with the<br />message ready to send
+              Review the draft first.<br />Opens WhatsApp; does not send.
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flexShrink: 0 }}>
               <button
@@ -421,7 +421,7 @@ export default function WhatsAppPreview({ response, originalMessage, language = 
                 Share on WhatsApp
               </button>
               <div style={{ fontSize: 9, color: 'var(--success)', fontFamily: 'var(--font-mono)', textAlign: 'center' }}>
-                Ready to send on WhatsApp
+                Review draft before sending
               </div>
             </div>
           </div>
@@ -436,7 +436,7 @@ export default function WhatsAppPreview({ response, originalMessage, language = 
             flexWrap: 'wrap', gap: 4,
             background: 'rgba(52,211,153,0.04)',
           }}>
-            <span className="verified-banner">✓ VERIFIED BY REVIEW AGENT</span>
+            <span className="verified-banner">✓ AUTOMATED CHECKS PASSED</span>
             {reviewResult.checks && (
               <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                 {Object.entries(reviewResult.checks).map(([k, v]) =>

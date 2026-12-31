@@ -171,7 +171,7 @@ function calculateTotals(items, taxRate, loyaltyDiscount = null) {
 
 // ─── Document HTML Generator ─────────────────────────────────────────────────
 function generateDocumentHTML(type, docNumber, customer, business, items, financials, terms, tax) {
-  const typeLabel = type === 'invoice' ? 'INVOICE' : 'QUOTATION';
+  const typeLabel = type === 'invoice' ? 'INVOICE DRAFT' : 'QUOTATION DRAFT';
   const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
   const validUntil = type === 'quotation' ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
     .toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) : null;
@@ -330,7 +330,7 @@ function generateDocumentHTML(type, docNumber, customer, business, items, financ
   <div class="footer">
     <div class="footer-text">Thank you for choosing ${business.name} | ${business.address}</div>
     <div class="footer-text" style="margin-top:4px">${business.phone} | ${business.email} | ${business.website}</div>
-    <div class="verified-badge">✓ Verified by BizPilot AI Review Agent</div>
+    <div class="verified-badge">Draft — not an issued document; review required</div>
   </div>
 </div>
 </body>
@@ -444,7 +444,7 @@ ${stockStatusBlock}
 *Warranty:*
 1-year warranty on products and workmanship. Valid for 30 days.${assumptionSuffix}${stockWarningSuffix}${outOfStockWarning}
 
-Verified by Review Agent
+Draft for review before sending
 
 _Thank you for choosing SecureVision Systems!_`;
 

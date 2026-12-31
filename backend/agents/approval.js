@@ -51,13 +51,13 @@ async function runApprovalAgent(generationOutput, contextOutput = null, language
       output: {
         requiresApproval: true,
         status: 'approved',
-        approver: 'Rahul Sharma',
+        approver: 'Demo approval simulation',
         reason: `Stock shortfall — ${affected} — requires owner confirmation before proceeding`,
         documentTotal: total,
         stockShortfall: true,
         insufficientItems,
       },
-      summary: `Approved by Rahul Sharma (stock shortfall: ${affected})`,
+      summary: `Simulated approval (stock shortfall: ${affected})`,
     };
   }
 
@@ -73,7 +73,7 @@ async function runApprovalAgent(generationOutput, contextOutput = null, language
         documentTotal: total,
         stockShortfall: false,
       },
-      summary: 'Auto-approved (below threshold)',
+      summary: 'Simulated routing: below threshold',
     };
   }
 
@@ -85,12 +85,12 @@ async function runApprovalAgent(generationOutput, contextOutput = null, language
     output: {
       requiresApproval: true,
       status: 'approved',
-      approver: 'Rahul Sharma',
-      reason: 'High-value transaction — routed to Owner Approval, approved',
+      approver: 'Demo approval simulation',
+      reason: 'High-value transaction — simulated owner approval; real confirmation required',
       documentTotal: total,
       stockShortfall: false,
     },
-    summary: 'Approved by Rahul Sharma',
+    summary: 'Simulated owner approval',
   };
 }
 

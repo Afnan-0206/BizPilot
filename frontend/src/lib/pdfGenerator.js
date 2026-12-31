@@ -54,7 +54,7 @@ export function generateAndDownloadPDF(response) {
     doc.setFontSize(18);
     doc.setTextColor(cyan[0], cyan[1], cyan[2]);
     doc.setFont('Helvetica', 'bold');
-    doc.text(isInvoice ? 'TAX INVOICE' : 'QUOTATION', pageWidth - 15, 18, { align: 'right' });
+    doc.text(isInvoice ? 'INVOICE DRAFT' : 'QUOTE DRAFT', pageWidth - 15, 18, { align: 'right' });
 
     doc.setFontSize(11);
     doc.setTextColor(255, 255, 255);
@@ -182,7 +182,7 @@ export function generateAndDownloadPDF(response) {
     doc.setTextColor(gray[0], gray[1], gray[2]);
     doc.text('• 50% advance payment required. Balance payment immediately after installation completion.', 20, y + 10);
     doc.text('• 1-year product and installation warranty. Valid only as per Standard policies.', 20, y + 14);
-    doc.text(isInvoice ? '• Tax invoice issued under GST rules.' : '• Quotation is valid for 30 days from the date of issue.', 20, y + 18);
+    doc.text(isInvoice ? '• Draft invoice; confirm applicable tax and terms before issuing.' : '• Quotation is valid for 30 days from the date of issue.', 20, y + 18);
 
     // Verified footer banner
     y += 34;
@@ -191,11 +191,11 @@ export function generateAndDownloadPDF(response) {
     doc.setTextColor(6, 95, 70);
     doc.setFont('Helvetica', 'bold');
     doc.setFontSize(8);
-    doc.text('✓ Verified by BizPilot AI Employee Copilot workflow engine', pageWidth / 2, y + 5, { align: 'center' });
+    doc.text('DRAFT - review required; not an issued document', pageWidth / 2, y + 5, { align: 'center' });
 
     // Save PDF
-    doc.save(`SecureVision-${isInvoice ? 'INVOICE' : 'QUOTATION'}-${docNumber}.pdf`);
-    return true;
+    doc.save(`SecureVision-${isInvoice ? 'INVOICE-DRAFT' : 'QUOTE-DRAFT'}-${docNumber}.pdf`);
+    return 'pdf';
   } catch (e) {
     console.error(e);
     // Fallback to HTML download
@@ -204,9 +204,10 @@ export function generateAndDownloadPDF(response) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `SecureVision-${isInvoice ? 'INVOICE' : 'QUOTATION'}-${docNumber}.html`;
+      a.download = `SecureVision-${isInvoice ? 'INVOICE-DRAFT' : 'QUOTE-DRAFT'}-${docNumber}.html`;
       a.click();
-      return true;
+      URL.revokeObjectURL(url);
+      return 'html';
     } catch (err) {
       console.error('Fallback HTML download failed:', err);
       return false;
