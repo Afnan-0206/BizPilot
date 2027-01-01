@@ -8,6 +8,8 @@
  */
 
 const seedData = require('../data/seed.json');
+const { createOrderLedger } = require('./orderLedger');
+const path = require('node:path');
 
 // ─── Customer Visit Tracker ──────────────────────────────────────────────────
 const visits = new Map();
@@ -45,21 +47,10 @@ for (const product of seedData.products) {
  * Returns current in-memory stock for a product ID.
  * Returns null for unknown IDs (e.g., services).
  */
+const orderEnabled = !!(process.env.ORDER_LEDGER_PATH && process.env.ORDER_OWNER_TOKEN && process.env.ORDER_OWNER_TOKEN.length >= 24);
+const ledger = createOrderLedger(orderEnabled ? path.resolve(process.env.ORDER_LEDGER_PATH) : null, Object.fromEntries(stockMap));
 function getStockQty(productId) {
-  if (!stockMap.has(productId)) return null;
-  return stockMap.get(productId);
-}
-
-/**
- * Decrements stock by quantity ordered.
- * Floors at 0 — never goes negative.
- * No-op for service IDs or unknown IDs.
- */
-function decrementStock(productId, qty) {
-  if (!stockMap.has(productId)) return;
-  const current = stockMap.get(productId);
-  stockMap.set(productId, Math.max(0, current - qty));
-  console.log(`[store] Stock: ${productId} ${current} → ${stockMap.get(productId)} (−${qty})`);
+  return ledger.getStock(productId);
 }
 
 /**
@@ -69,7 +60,7 @@ function decrementStock(productId, qty) {
 function getLowStockItems() {
   const low = [];
   for (const product of seedData.products) {
-    const current = stockMap.get(product.id) ?? 0;
+    const current = getStockQty(product.id) ?? 0;
     if (current <= LOW_STOCK_THRESHOLD) {
       low.push({ id: product.id, name: product.name, stockQty: current });
     }
@@ -85,7 +76,7 @@ function getAllStockLevels() {
   return seedData.products.map(p => ({
     id: p.id,
     name: p.name,
-    stockQty: stockMap.get(p.id) ?? 0,
+    stockQty: getStockQty(p.id) ?? 0,
   }));
 }
 
@@ -96,7 +87,8 @@ module.exports = {
   isReturningCustomer,
   // Stock management
   getStockQty,
-  decrementStock,
+  orderEnabled,
+  ledger,
   getLowStockItems,
   getAllStockLevels,
   LOW_STOCK_THRESHOLD,

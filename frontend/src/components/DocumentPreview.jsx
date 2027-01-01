@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Download, FileText, Receipt, AlertCircle, Printer } from 'lucide-react';
+import OrderConfirmation from './OrderConfirmation';
 import { generateAndDownloadPDF } from '../lib/pdfGenerator';
 
 export default function DocumentPreview({ response }) {
@@ -141,7 +142,7 @@ export default function DocumentPreview({ response }) {
 
       <section aria-label="Draft review status" style={{ padding: 14, background: '#332b20', borderBottom: '1px solid #6e583b', color: '#f8e6c9' }}>
         <strong style={{ fontSize: 14 }}>Review before issuing</strong>
-        <p style={{ fontSize: 12, margin: '6px 0' }}>This is a draft. Approval routing is simulated; no stock has been committed by this workflow.</p>
+        <p style={{ fontSize: 12, margin: '6px 0' }}>This is a draft. Routing is not owner approval. Stock changes only after a separate, explicit confirmation of a verified server-catalog invoice.</p>
         <p role="status" style={{ fontSize: 12, margin: '6px 0', fontWeight: 600 }}>
           {reviewResult?.approved ? 'Automated checks passed — human review still needed.' : 'Automated checks did not pass — correct the draft before issuing it.'}
         </p>
@@ -149,6 +150,9 @@ export default function DocumentPreview({ response }) {
         <p style={{ fontSize: 11, margin: 0 }}>Check recipient, quantities, prices, taxes, stock notes and terms. To revise, send a corrected request in Copilot.</p>
         {!!exportError && <p role="alert" style={{ fontSize: 12 }}>{exportError}</p>}
       </section>
+
+      {response.order && <OrderConfirmation key={response.order.id} order={response.order} />}
+      {!response.order && isInvoice && <p style={{padding:'8px 14px',fontSize:12}}>Preview only. Owner confirmation is available only for an enabled server-catalog invoice.</p>}
 
       {/* Totals strip */}
       <div style={{

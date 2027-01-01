@@ -36,7 +36,7 @@ async function runApprovalAgent(generationOutput, contextOutput = null, language
 
   // ── Trigger 2: stock shortfall ────────────────────────────────────────────
   const stockNotes = doc?.stockNotes ?? contextOutput?.stockNotes ?? [];
-  const insufficientItems = stockNotes.filter(n => n.status === 'insufficient');
+  const insufficientItems = stockNotes.filter(n => ['insufficient', 'out_of_stock'].includes(n.status));
   const hasStockShortfall = insufficientItems.length > 0;
 
   if (hasStockShortfall) {
@@ -50,14 +50,15 @@ async function runApprovalAgent(generationOutput, contextOutput = null, language
       duration: Date.now() - startTime,
       output: {
         requiresApproval: true,
-        status: 'approved',
+        status: 'pending_approval',
+        simulation: true,
         approver: 'Demo approval simulation',
         reason: `Stock shortfall — ${affected} — requires owner confirmation before proceeding`,
         documentTotal: total,
         stockShortfall: true,
         insufficientItems,
       },
-      summary: `Simulated approval (stock shortfall: ${affected})`,
+      summary: `Owner approval pending (stock shortfall: ${affected})`,
     };
   }
 
@@ -68,8 +69,9 @@ async function runApprovalAgent(generationOutput, contextOutput = null, language
       duration: Date.now() - startTime,
       output: {
         requiresApproval: false,
-        status: 'auto_approved',
-        reason: 'Below ₹12,000 threshold — auto-approved under standard sales workflow',
+        status: 'ready_to_confirm',
+        simulation: true,
+        reason: 'Below ₹12,000 threshold — eligible for explicit owner confirmation',
         documentTotal: total,
         stockShortfall: false,
       },
@@ -84,13 +86,14 @@ async function runApprovalAgent(generationOutput, contextOutput = null, language
     duration: Date.now() - startTime,
     output: {
       requiresApproval: true,
-      status: 'approved',
+      status: 'pending_approval',
+        simulation: true,
       approver: 'Demo approval simulation',
       reason: 'High-value transaction — simulated owner approval; real confirmation required',
       documentTotal: total,
       stockShortfall: false,
     },
-    summary: 'Simulated owner approval',
+    summary: 'Owner approval pending',
   };
 }
 

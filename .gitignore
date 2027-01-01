@@ -10,3 +10,7 @@ frontend/.env
 backend/node_modules/
 frontend/node_modules/
 frontend/dist/
+
+# Private order ledger data
+backend/data/orders*.json
+backend/data/orders*.json.*.tmp

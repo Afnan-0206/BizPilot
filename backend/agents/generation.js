@@ -16,8 +16,8 @@ function withTimeout(promise, ms = 8000) {
 }
 
 const KANNADA_DICT = {
-  "Quotation Generated Successfully": "ಉದ್ಧರಣೆ ಯಶಸ್ವಿಯಾಗಿ ಸಿದ್ಧವಾಗಿದೆ",
-  "Invoice Generated Successfully": "ಸರಕುಪಟ್ಟಿ ಯಶಸ್ವಿಯಾಗಿ ಸಿದ್ಧವಾಗಿದೆ",
+  "Quotation Draft Ready": "ಉದ್ಧರಣೆಯ ಕರಡು ಸಿದ್ಧವಾಗಿದೆ",
+  "Invoice Draft Ready": "ಸರಕುಪಟ್ಟಿಯ ಕರಡು ಸಿದ್ಧವಾಗಿದೆ",
   "Quotation No": "ಉದ್ಧರಣೆ ಸಂಖ್ಯೆ",
   "Invoice No": "ಸರಕುಪಟ್ಟಿ ಸಂಖ್ಯೆ",
   "Customer": "ಗ್ರಾಹಕರು",
@@ -42,8 +42,8 @@ const KANNADA_DICT = {
 };
 
 const HINDI_DICT = {
-  "Quotation Generated Successfully": "उद्धरण सफलतापूर्वक उत्पन्न हुआ",
-  "Invoice Generated Successfully": "चालान सफलतापूर्वक उत्पन्न हुआ",
+  "Quotation Draft Ready": "कोटेशन का मसौदा तैयार है",
+  "Invoice Draft Ready": "चालान का मसौदा तैयार है",
   "Quotation No": "उद्धरण संख्या",
   "Invoice No": "चालान संख्या",
   "Customer": "ग्राहक",
@@ -422,7 +422,7 @@ function generateQuoteOrInvoice(context, type) {
     ? `\n*Stock Status:*\n${stockStatusLines.join('\n')}\n${stockVerifiedFooter}`
     : '';
 
-  const humanText = `📋 *${typeLabel} Generated Successfully*
+  const humanText = `📋 *${typeLabel} Draft Ready*
 
 ${typeLabel} No: *${docNumber}*
 Customer: *${customer.name}*

@@ -20,7 +20,7 @@ const AGENTS = [
     id: 'CAM-03',
     name: 'GENERATE',
     label: 'Generation Agent',
-    desc: 'Produces quote · Invoice · Reply',
+    desc: 'Prepares quote, invoice or reply drafts',
     icon: Cpu,
   },
   {
@@ -34,7 +34,7 @@ const AGENTS = [
     id: 'CAM-05',
     name: 'REVIEW',
     label: 'Review Agent',
-    desc: 'Verifies pricing, quantity, facts, completeness, approval',
+    desc: 'Checks pricing, quantity, facts, completeness and routing',
     icon: ShieldCheck,
   },
 ];
@@ -250,7 +250,7 @@ export default function PipelineVisualizer({ isProcessing, pipelineSteps, curren
                       {showBadge && (
                         <span className={isAI ? 'badge-ai' : isTemplate ? 'badge-rule-based' : 'badge-simulated'}
                           style={{ fontFamily: 'var(--font-mono)' }}>
-                          {isAI ? '⬡ AI' : isTemplate ? '⚙ VALIDATED' : '◌ AI-ASSISTED'}
+                          {isAI ? '⬡ AI' : isTemplate ? '⚙ RULE CHECK' : '◌ AI-ASSISTED'}
                         </span>
                       )}
 
@@ -340,7 +340,7 @@ export default function PipelineVisualizer({ isProcessing, pipelineSteps, curren
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <CheckCircle size={14} color="var(--success)" />
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--success)' }}>
-                  DELIVERED // {elapsed.toFixed(2)}s
+                  DRAFT READY // {elapsed.toFixed(2)}s
                 </span>
               </div>
               <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -349,7 +349,7 @@ export default function PipelineVisualizer({ isProcessing, pipelineSteps, curren
                 </span>
                 {response.verified && (
                   <span className="verified-banner" style={{ fontSize: 10, padding: '2px 8px' }}>
-                    ✓ VERIFIED
+                    ✓ CHECKS PASSED
                   </span>
                 )}
                 {response.regenerated && (
