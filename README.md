@@ -74,3 +74,11 @@ For a local smoke test, enter a sample quote, inspect pipeline steps and documen
 - Do not enter real customer information into an unsecured demonstration deployment.
 
 The next goal is a reliable draft-to-confirmed-order workflow with persistent, business-scoped records and deterministic financial validation.
+
+### Optional order confirmation (single server, seed catalog)
+
+Quote and invoice previews are drafts; no stock or purchase-history mutation occurs. Approval routing labels an invoice pending or ready, not owner-approved. Browser inventory is a separate demo and is never committed through the server order route.
+
+To try actual order confirmation **locally** with the seed catalog, set `ORDER_LEDGER_PATH` to a private file outside the repository and `ORDER_OWNER_TOKEN` to a random secret of at least 24 characters on the backend. Restart the server and select “Use server inventory for owner-confirmed invoices” in Copilot. Review the draft, enter the owner token (not stored by the UI), approve if pending, then explicitly confirm. Only reviewed, approved server-catalog invoices commit stock. A quote or failed review cannot be confirmed, denial does not deduct stock, and retrying a confirmed document returns the existing result. Every stock change and order status persist together in one atomic file rewrite. Use one backend process on a persistent local filesystem; do not share the ledger across replicas or treat it as a production multi-tenant accounting system. No order confirmation or real data is enabled by default.
+
+Run the offline tests: `node --test backend/test/*.test.js` after installing backend dependencies.
