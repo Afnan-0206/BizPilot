@@ -3,7 +3,7 @@ import { getInventorySnapshot } from '../lib/inventoryStore';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 const BASE_URL = `${API_URL}/api`;
 
-export async function processMessage(message, language = 'en') {
+export async function processMessage(message, language = 'en', useServerCatalog = false) {
   const snapshot = getInventorySnapshot();
   const response = await fetch(`${BASE_URL}/process`, {
     method: 'POST',
@@ -11,13 +11,13 @@ export async function processMessage(message, language = 'en') {
     body: JSON.stringify({
       message,
       language,
-      inventoryCatalog: snapshot.products,
+      ...(!useServerCatalog ? { inventoryCatalog: snapshot.products,
       inventorySnapshot: snapshot,
       businessContext: {
         companyName: "SecureVision Systems",
         source: "Inventory Dashboard",
         stockAware: true
-      }
+      } } : {} )
     }),
   });
 
@@ -44,4 +44,15 @@ export async function getLogs() {
 export async function healthCheck() {
   const response = await fetch(`${API_URL}/health`);
   return response.json();
+}
+
+export async function updateOrder(id, token, action, body) {
+  const response = await fetch(`${BASE_URL}/orders/${encodeURIComponent(id)}${action ? "/" + action : ""}`, {
+    method: action ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    ...(action ? { body: JSON.stringify(body) } : {}),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Order request failed");
+  return result;
 }
