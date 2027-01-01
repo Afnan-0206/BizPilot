@@ -195,7 +195,7 @@ Verification Rules:
 3. tone_verified: Check if response is professional and polite. Flag if there are unprofessional words like "cheap", "worst", "bad", "terrible", "awful", or excessive caps/exclamations.
 4. facts_verified: Check that no hallucinated facts are present (e.g. lifetime warranty, free installation, or unmentioned discounts).
 5. completeness_verified: Check that all required info is present (e.g. document number, customer, line items, total, humanText for quote/invoice; or humanText of >= 20 chars for support/follow-up).
-6. approval_verified: Check that if approval was required (total >= 12,000), it has status 'approved'. If not required, status 'auto_approved' or 'skipped'.
+6. approval_verified: Check only that the order was routed correctly: pending_approval when owner approval is needed, ready_to_confirm otherwise, skipped for non-financial. Never treat this check as human approval.
 
 Respond ONLY with a JSON object in this format:
 {
@@ -269,7 +269,7 @@ async function runReviewAgent(generationResult, enrichedContext, extractedEntiti
     let approvalVerified = true;
     if (approvalResult && approvalResult.output) {
       const status = approvalResult.output.status;
-      if (status === 'skipped' || status === 'auto_approved' || status === 'approved') {
+      if (status === 'skipped' || status === 'ready_to_confirm' || status === 'pending_approval') {
         approvalVerified = true;
       } else {
         approvalVerified = false;
@@ -285,7 +285,7 @@ async function runReviewAgent(generationResult, enrichedContext, extractedEntiti
     ];
 
     if (!approvalVerified) {
-      allIssues.push('High-value approval verification failed or pending');
+      allIssues.push('Approval routing is invalid');
     }
 
     const approved = allIssues.length === 0;
