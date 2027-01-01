@@ -320,7 +320,7 @@ export default function App() {
               >
                 {hasDocument && (
                   <>
-                    <SectionLabel icon="📄" title="DOCUMENT REVIEW" sub="Draft · no order confirmed" />
+                    <SectionLabel icon="📄" title="DOCUMENT REVIEW" sub="Draft · order status shown separately" />
                     <DocumentPreview response={response} />
                   </>
                 )}
