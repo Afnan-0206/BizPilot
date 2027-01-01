@@ -284,7 +284,7 @@ function Bubble({ msg }) {
           )}
           {msg.verified && (
             <span className="verified-banner">
-              <CheckCircle size={8} /> VERIFIED
+              <CheckCircle size={8} /> CHECKS PASSED
             </span>
           )}
           {msg.language && msg.language !== 'en' && (
