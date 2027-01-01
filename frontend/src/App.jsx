@@ -54,6 +54,7 @@ export default function App() {
 
   // Stats
   const [stats, setStats] = useState(null);
+  const [useServerCatalog, setUseServerCatalog] = useState(false);
 
   // Language selection (EN / KN / HI)
   const [language, setLanguage] = useState('en');
@@ -114,10 +115,10 @@ export default function App() {
         }
 
         const selectedLang = lang || language || 'en';
-        const result = await processMessage(text, selectedLang);
+        const result = await processMessage(text, selectedLang, useServerCatalog && stats?.orderConfirmationEnabled);
 
         // Drafts can record a stock check, but never deduct stock or create a sale.
-        if (['invoice_request', 'quote_request'].includes(result.intent) && result.generatedOutput?.items) {
+        if (!useServerCatalog && ['invoice_request', 'quote_request'].includes(result.intent) && result.generatedOutput?.items) {
           result.generatedOutput.items.forEach(item => {
             if (item.type === 'product' && item.id) {
               recordStockCheck(item.id, item.quantity, result.intent === 'invoice_request' ? 'Invoice draft' : 'Quote draft');
@@ -187,7 +188,7 @@ export default function App() {
         setIsProcessing(false);
       }
     },
-    [isProcessing, isMobile, refreshStats, language, recordStockCheck]
+    [isProcessing, isMobile, refreshStats, language, recordStockCheck, useServerCatalog, stats?.orderConfirmationEnabled]
   );
 
   // ── Render ────────────────────────────────────────────────
@@ -268,6 +269,9 @@ export default function App() {
               {/* Chat — primary / widest */}
               <div style={{ flex: '48 1 0%', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
                 <SectionLabel icon="💬" title="CUSTOMER CHAT" sub="Natural language input" />
+                {stats?.orderConfirmationEnabled && <label style={{display:'block',fontSize:12,padding:'8px 12px'}}>
+                  <input type="checkbox" checked={useServerCatalog} disabled={isProcessing} onChange={e=>setUseServerCatalog(e.target.checked)} /> Use server inventory for owner-confirmed invoices (browser inventory remains a demo)
+                </label>}
                 <ChatPanel
                   messages={messages}
                   onSend={handleSend}
@@ -328,6 +332,9 @@ export default function App() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {/* Chat widget */}
                 <SectionLabel icon="💬" title="CUSTOMER CHAT" sub="Natural language input" />
+                {stats?.orderConfirmationEnabled && <label style={{display:'block',fontSize:12,padding:'8px 12px'}}>
+                  <input type="checkbox" checked={useServerCatalog} disabled={isProcessing} onChange={e=>setUseServerCatalog(e.target.checked)} /> Use server inventory for owner-confirmed invoices (browser inventory remains a demo)
+                </label>}
                 <ChatPanel
                   messages={messages}
                   onSend={handleSend}
