@@ -7,6 +7,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { v4: uuidv4 } = require('uuid');
+const { timingSafeEqual } = require('node:crypto');
 
 const { runIntakeAgent } = require('./agents/intake');
 const { runContextAgent } = require('./agents/context');
@@ -169,17 +170,12 @@ app.post('/api/process', async (req, res) => {
       console.log(`[${requestId}] ✓ Regeneration complete: ${reviewResult.summary}`);
     }
 
-    // ── Record visit AFTER current generation is complete ────────────────────
-    const customerName = contextResult.output.customer?.name;
-    const isNamedCustomer = customerName && customerName !== 'Walk-in Customer' && customerName !== 'Walk-in';
-    const isDoc = ['quote_request', 'invoice_request'].includes(intakeResult.output.intent);
-    if (isNamedCustomer && isDoc) {
-      store.recordVisit(customerName);
-      console.log(`[server] Recorded visit for customer "${customerName}". Next visit will count as #${store.getVisitCount(customerName) + 1}.`);
-    }
-
-    // Generation is a preview, not a stock commit. The approval agent simulates routing.
-    // A future authenticated order-confirmation endpoint must own stock changes.
+    // Drafts do not change stock or customer purchase history.
+    const serverCatalog = !Array.isArray(req.body.inventoryCatalog) || req.body.inventoryCatalog.length === 0;
+    const eligible = intakeResult.output.intent === 'invoice_request' && serverCatalog && store.orderEnabled;
+    const order = eligible ? store.ledger.register(requestId, finalGenerationResult.output.docNumber,
+      finalGenerationResult.output.items, reviewResult.output.approved === true,
+      finalApprovalResult.output.requiresApproval === true) : null;
 
     // ── Build final response ───────────────────────────────────────────────
     const totalDuration = Date.now() - globalStart;
@@ -197,6 +193,8 @@ app.post('/api/process', async (req, res) => {
       regenerated,
       stockCommitted: false,
       approvalMode: 'simulation',
+      order: order ? { id:order.id, status:order.status, documentNumber:order.documentNumber } : null,
+      orderConfirmationAvailable: eligible,
       verified: reviewResult.output.approved,
       totalDuration,
       timestamp: new Date().toISOString(),
@@ -248,6 +246,30 @@ app.post('/api/process', async (req, res) => {
   }
 });
 
+// Separate owner-only decision and confirmation; demo routing is never authorization.
+function requireOwner(req, res, next) {
+  if (!store.orderEnabled) return res.status(503).json({ error:'Order confirmation is not configured.' });
+  const received = Buffer.from(req.get('Authorization') || '');
+  const expected = Buffer.from('Bearer ' + process.env.ORDER_OWNER_TOKEN);
+  if (received.length !== expected.length || !timingSafeEqual(received,expected))
+    return res.status(401).json({ error:'Owner authorization required.' });
+  next();
+}
+app.get('/api/orders/:id', requireOwner, (req,res) => {
+  try { res.json(store.ledger.getOrder(req.params.id)); }
+  catch (err) { res.status(err.status || 500).json({error:err.status ? err.message : 'Unable to read order.'}); }
+});
+app.post('/api/orders/:id/decision', requireOwner, (req,res) => {
+  if (typeof req.body.approved !== 'boolean') return res.status(400).json({error:'Explicit approval decision required.'});
+  try { res.json(store.ledger.decision(req.params.id,req.body.approved)); }
+  catch (err) { res.status(err.status || 500).json({error:err.status ? err.message : 'Order update failed; retry safely.'}); }
+});
+app.post('/api/orders/:id/confirm', requireOwner, (req,res) => {
+  if (req.body.confirm !== true) return res.status(400).json({error:'Explicit confirmation required.'});
+  try { res.json(store.ledger.confirm(req.params.id)); }
+  catch (err) { res.status(err.status || 500).json({error:err.status ? err.message : 'Order update failed; retry safely.'}); }
+});
+
 // ─── Stats Endpoint ──────────────────────────────────────────────────────────────────
 app.get('/api/stats', (req, res) => {
   const avgResponseTime = stats.totalRequests > 0
@@ -261,6 +283,7 @@ app.get('/api/stats', (req, res) => {
     intentCounts: stats.intentCounts,
     recentLogs: interactionLogs.slice(0, 20),
     // Inventory awareness — in-memory, resets on server restart
+    orderConfirmationEnabled: store.orderEnabled,
     lowStockItems: store.getLowStockItems(),
     allStockLevels: store.getAllStockLevels(),
     aiMode: process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your_api_key_here' ? 'gemini' : 'mock'
