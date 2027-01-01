@@ -24,10 +24,10 @@ export default function OrderConfirmation({ order }) {
   return <section aria-label="Order confirmation" style={{padding:14,borderBottom:'1px solid var(--border-subtle)',display:'grid',gap:8,fontSize:13}}>
     <strong>Owner confirmation · server catalog only</strong>
     <span role="status">{labels[status] || status}</span>
-    <p style={{margin:0}}>Review this invoice first. Only Confirm order deducts stock. This does not send the invoice or take payment.</p>
+    <p style={{margin:0}}>{status === 'confirmed' ? 'Stock commitment recorded. The invoice remains a draft; no message or payment was sent.' : 'Review this invoice first. Only Confirm order deducts stock. This does not send the invoice or take payment.'}</p>
     {!terminal && <>
       <label>Owner authorization token
-        <input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} style={{display:'block',width:'100%',padding:8,marginTop:4}} />
+        <input className="input-field" type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} style={{display:'block',width:'100%',padding:8,marginTop:4,color:'var(--text-primary)',background:'var(--bg-input)'}} />
       </label>
       <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
         <button disabled={busy || !token} className="btn-ghost" onClick={()=>send(null)}>Refresh order status</button>
